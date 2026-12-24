@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КиноЛента — Каталог фильмов, сериалов, мультфильмов и аниме</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Шапка сайта -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="logo" id="logoBtn">
+        <!-- Векторная хлопушка-нумератор -->
+        <svg class="logo__clapper" width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g transform="rotate(-11 5 14)">
+            <rect x="4" y="5" width="27" height="6.5" rx="1.8" fill="var(--accent-primary)" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M9 5.5L6.5 11M15.5 5.5L13 11M22 5.5L19.5 11M28.5 5.5L26 11" stroke="var(--bg-page)" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+          <rect x="5" y="13.5" width="26" height="17.5" rx="2.5" fill="var(--bg-elevated)" stroke="currentColor" stroke-width="1.7"/>
+          <line x1="5" y1="18.5" x2="31" y2="18.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 13.8L8 18.2M16.5 13.8L14.5 18.2M23 13.8L21 18.2M29 13.8L27 18.2" stroke="var(--accent-primary)" stroke-width="2"/>
+          <line x1="9" y1="23" x2="21" y2="23" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+          <line x1="9" y1="26.8" x2="27" y2="26.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+        </svg>
+        <span class="logo__text">Кино<strong>Лента</strong></span>
+      </a>
+
+      <!-- Вкладки категорий -->
+      <nav class="nav-tabs" aria-label="Категории каталога">
+        <button class="nav-tab active" data-category="movies">Фильмы</button>
+        <button class="nav-tab" data-category="series">Сериалы</button>
+        <button class="nav-tab" data-category="cartoons">Мультфильмы</button>
+        <button class="nav-tab" data-category="anime">Аниме</button>
+        <button class="nav-tab nav-tab--fav" data-category="favorites">
+          Избранное <span class="badge" id="favCountBadge">0</span>
+        </button>
+      </nav>
+
+      <!-- Кнопка API-ключа, переключатель темы и Личный кабинет -->
+      <div class="header__actions">
+        <button class="pill-btn" id="apiKeyOpenBtn" title="Настроить API-ключ для автозагрузки постеров">
+          <span class="pill-btn__circle" id="apiKeyStatusCircle" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7.5" cy="15.5" r="4.5"/>
+              <path d="m21 2-9.6 9.6"/>
+              <path d="m15.5 7.5 3 3L22 7l-3-3"/>
+            </svg>
+          </span>
+          <span class="pill-btn__text" id="apiKeyBtnLabel">API-ключ</span>
+        </button>
+
+        <button class="pill-btn theme-pill" id="themeToggleBtn" title="Сменить тему оформления" aria-label="Сменить тему">
+          <span class="theme-pill__circle theme-pill__circle--sun" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </span>
+          <span class="pill-btn__text" id="themeLabel">Тёмная тема</span>
+          <span class="theme-pill__circle theme-pill__circle--moon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </span>
+        </button>
+
+        <button class="btn btn--primary" id="authOpenBtn">
+          <span id="userHeaderName">Войти</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ЭКРАН 1: ОСНОВНОЙ КАТАЛОГ -->
+  <main class="container main-content" id="catalogView">
+    <section class="page-intro">
+      <h1 class="page-title" id="sectionTitle">Фильмы смотреть в каталоге</h1>
+      <p class="page-subtitle">
+        Выбирайте кино, сериалы, мультфильмы и аниме по жанрам, странам и годам выпуска. Войдите в аккаунт, чтобы сохранять избранное и писать рецензии.
+      </p>
+    </section>
+
+    <!-- Верхняя панель: Поиск + Фильтры + Сортировка -->
+    <section class="toolbar" aria-label="Поиск и фильтрация">
+      <div class="toolbar__row">
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-box__input"
+            placeholder="Поиск по названию (например: Железный человек, Гарри Поттер, Аватар)..."
+            autocomplete="off"
+          />
+          <button class="search-box__clear hidden" id="clearSearchBtn" title="Очистить поиск">✕</button>
+        </div>
+
+        <button class="btn btn--filter" id="toggleFiltersBtn" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="7" y1="12" x2="17" y2="12"/>
+            <line x1="10" y1="18" x2="14" y2="18"/>
+          </svg>
+          <span>Фильтры</span>
+          <span class="filter-dot hidden" id="activeFilterDot"></span>
+          <span class="arrow" id="filterArrow">▾</span>
+        </button>
+
+        <div class="sort-box">
+          <label for="sortSelect" class="sr-only">Сортировка</label>
+          <select id="sortSelect" class="sort-box__select">
+            <option value="default">По умолчанию</option>
+            <option value="rating-desc">По рейтингу (сначала высокие)</option>
+            <option value="rating-asc">По рейтингу (сначала низкие)</option>
+            <option value="year-desc">По дате (сначала новые)</option>
+            <option value="year-asc">По дате (сначала старые)</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="validation-msg hidden" id="searchErrorMsg"></p>
+
+      <!-- Выпадающая панель фильтров -->
+      <div class="filter-panel hidden" id="filterPanel">
+        <div class="filter-panel__top">
+          <div class="filter-panel__actions">
+            <button class="btn btn--primary btn--sm" id="applyFiltersBtn">Применить</button>
+            <button class="btn btn--ghost btn--sm" id="resetFiltersBtn">Сбросить</button>
+          </div>
+          <button class="icon-close" id="closeFiltersBtn" title="Закрыть фильтры">✕</button>
+        </div>
+
+        <div class="filter-columns">
+          <div class="filter-col">
+            <h3 class="filter-col__title">Жанры</h3>
+            <div class="filter-list" id="genreFilterList">
+              <button class="filter-item active" data-genre="all">Все жанры</button>
+              <button class="filter-item" data-genre="Драма">Драма</button>
+              <button class="filter-item" data-genre="Комедия">Комедия</button>
+              <button class="filter-item" data-genre="Фантастика">Фантастика</button>
+              <button class="filter-item" data-genre="Боевик">Боевик</button>
+              <button class="filter-item" data-genre="Приключения">Приключения</button>
+              <button class="filter-item" data-genre="Детектив">Детектив</button>
+              <button class="filter-item" data-genre="Фэнтези">Фэнтези</button>
+              <button class="filter-item" data-genre="Триллер">Триллер</button>
+              <button class="filter-item" data-genre="Криминал">Криминал</button>
+              <button class="filter-item" data-genre="Мелодрама">Мелодрама</button>
+              <button class="filter-item" data-genre="Семейный">Семейный</button>
+              <button class="filter-item" data-genre="Биография">Биография</button>
+              <button class="filter-item" data-genre="История">История</button>
+              <button class="filter-item" data-genre="Ужасы">Ужасы</button>
+            </div>
+          </div>
+
+          <div class="filter-col">
+            <h3 class="filter-col__title">Страна</h3>
+            <div class="filter-list" id="countryFilterList">
+              <button class="filter-item active" data-country="all">Все страны</button>
+              <button class="filter-item" data-country="Россия">Россия</button>
+              <button class="filter-item" data-country="СССР">СССР</button>
+              <button class="filter-item" data-country="США">США</button>
+              <button class="filter-item" data-country="Великобритания">Великобритания</button>
+              <button class="filter-item" data-country="Франция">Франция</button>
+              <button class="filter-item" data-country="Япония">Япония</button>
+              <button class="filter-item" data-country="Южная Корея">Южная Корея</button>
+              <button class="filter-item" data-country="Германия">Германия</button>
+              <button class="filter-item" data-country="Италия">Италия</button>
+              <button class="filter-item" data-country="Испания">Испания</button>
+              <button class="filter-item" data-country="Канада">Канада</button>
+              <button class="filter-item" data-country="Новая Зеландия">Новая Зеландия</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Подробная лента годов в виде киноплёнки -->
+        <div class="filmstrip-section">
+          <h3 class="filter-col__title">Год выпуска</h3>
+          <div class="filmstrip-wrapper">
+            <div class="filmstrip-holes" aria-hidden="true"></div>
+            <div class="filmstrip-frames" id="yearFilmstrip">
+              <button class="film-frame active" data-year="all">Все годы</button>
+              <button class="film-frame" data-year="2026">2026</button>
+              <button class="film-frame" data-year="2025">2025</button>
+              <button class="film-frame" data-year="2024">2024</button>
+              <button class="film-frame" data-year="2023">2023</button>
+              <button class="film-frame" data-year="2022">2022</button>
+              <button class="film-frame" data-year="2021">2021</button>
+              <button class="film-frame" data-year="2020">2020</button>
+              <button class="film-frame" data-year="2015-2019">2015–2019</button>
+              <button class="film-frame" data-year="2010-2014">2010–2014</button>
+              <button class="film-frame" data-year="2000-2009">2000–2009</button>
+              <button class="film-frame" data-year="1990-1999">1990–1999</button>
+              <button class="film-frame" data-year="1980-1989">1980–1989</button>
+              <button class="film-frame" data-year="classic">До 1980</button>
+            </div>
+            <div class="filmstrip-holes" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Состояния загрузки / ошибки / пустого списка -->
+    <div class="status-box hidden" id="loaderBox">
+      <div class="spinner"></div>
+      <p>Загружаем ленту кино...</p>
+    </div>
+
+    <div class="status-box status-box--error hidden" id="errorBox">
+      <p id="errorText">Не удалось загрузить данные. Проверьте подключение к сети.</p>
+      <button class="btn btn--primary" id="retryBtn">Повторить запрос</button>
+    </div>
+
+    <div class="status-box hidden" id="emptyBox">
+      <p id="emptyText">По вашему запросу ничего не найдено. Попробуйте изменить фильтры.</p>
+    </div>
+
+    <!-- Основная сетка карточек -->
+    <section class="movies-grid" id="moviesGrid" aria-label="Список каталога"></section>
+  </main>
+
+  <!-- ЭКРАН 2: ПОЛНОЦЕННАЯ СТРАНИЦА ФИЛЬМА / СЕРИАЛА / АНИМЕ -->
+  <section class="container film-page hidden" id="filmPageView" aria-label="Страница тайтла">
+    <div class="film-page__topbar">
+      <button class="btn" id="backToCatalogBtn">← Назад в каталог</button>
+    </div>
+    <div id="filmPageContent"></div>
+  </section>
+
+  <!-- ЭКРАН 3: ПОЛНОЦЕННАЯ СТРАНИЦА ЛИЧНОГО КАБИНЕТА -->
+  <section class="container profile-page hidden" id="profilePageView" aria-label="Личный кабинет пользователя">
+    <div class="film-page__topbar">
+      <button class="btn" id="backFromProfileBtn">← Назад в каталог</button>
+    </div>
+    <div id="profilePageContent"></div>
+  </section>
+
+  <!-- МОДАЛЬНОЕ ОКНО 1: БЫСТРЫЙ ПРОСМОТР (ПРИ КЛИКЕ НА КАРТОЧКУ В КАТАЛОГЕ) -->
+  <div class="modal-backdrop hidden" id="quickModal" role="dialog" aria-modal="true">
+    <div class="modal modal--quick">
+      <button class="modal__close" data-close="quickModal">✕</button>
+      <div class="quick-view" id="quickViewContent"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО 2: ВХОД И РЕГИСТРАЦИЯ -->
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true">
+    <div class="modal modal--auth">
+      <button class="modal__close" data-close="authModal">✕</button>
+      <div id="authModalContent"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО 3: НАСТРОЙКА ПОЛЬЗОВАТЕЛЬСКОГО API-КЛЮЧА -->
+  <div class="modal-backdrop hidden" id="apiKeyModal" role="dialog" aria-modal="true">
+    <div class="modal modal--auth">
+      <button class="modal__close" data-close="apiKeyModal">✕</button>
+      <div id="apiKeyModalContent"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
